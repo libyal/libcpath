@@ -23,28 +23,39 @@
 #include <file_stream.h>
 #include <memory.h>
 #include <narrow_string.h>
-#include <types.h>
-#include <wide_string.h>
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
 #include <system_string.h>
+#endif
+
+#include <types.h>
+#include <wide_string.h>
+
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
+#if !defined( __USE_GNU )
+#define __USE_GNU
+#define CPATH_TEST_DEFINITION_GNU
+#endif
+
+#include <dlfcn.h>
+
+#if defined( CPATH_TEST_DEFINITION_GNU )
+#undef __USE_GNU
+#undef CPATH_TEST_DEFINITION_GNU
+#endif
+#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) */
+
+#if defined( HAVE_ERRNO_H )
+#include <errno.h>
 #endif
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
-#include <errno.h>
-
 #if !defined( WINAPI ) && defined( HAVE_MKDIR )
 #include <sys/stat.h>
 #include <unistd.h>
-#endif
-
-#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
-#define __USE_GNU
-#include <dlfcn.h>
-#undef __USE_GNU
 #endif
 
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
@@ -102,6 +113,7 @@ int chdir(
 
 static char *(*cpath_test_real_getcwd)(char *, size_t) = NULL;
 int cpath_test_getcwd_attempts_before_fail             = -1;
+const char *cpath_test_getcwd_override                 = NULL;
 
 /* Custom getcwd for testing error cases
  * Returns the current working directory if successful or NULL otherwise
@@ -110,7 +122,9 @@ char *getcwd(
        char *buf,
        size_t size )
 {
-	char *result = NULL;
+	const char *override_string = NULL;
+	char *result                = NULL;
+	size_t override_length      = 0;
 
 	if( cpath_test_real_getcwd == NULL )
 	{
@@ -118,7 +132,7 @@ char *getcwd(
 		                          RTLD_NEXT,
 		                          "getcwd" );
 
-		if( cpath_test_real_chdir == NULL )
+		if( cpath_test_real_getcwd == NULL )
 		{
 			return( NULL );
 		}
@@ -133,12 +147,78 @@ char *getcwd(
 	{
 		cpath_test_getcwd_attempts_before_fail--;
 	}
+	if( cpath_test_getcwd_override != NULL )
+	{
+		override_string            = cpath_test_getcwd_override;
+		cpath_test_getcwd_override = NULL;
+
+		override_length = narrow_string_length(
+		                   override_string );
+
+		if( ( buf == NULL )
+		 || ( size <= override_length ) )
+		{
+			return( NULL );
+		}
+		if( narrow_string_copy(
+		     buf,
+		     override_string,
+		     override_length + 1 ) == NULL )
+		{
+			return( NULL );
+		}
+		return( buf );
+	}
 	result = cpath_test_real_getcwd(
 	          buf,
 	          size );
 
 	return( result );
 }
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE ) && defined( HAVE_WMEMCPY )
+
+static wchar_t *(*cpath_test_real_wmemcpy)(wchar_t *, const wchar_t *, size_t) = NULL;
+int cpath_test_wmemcpy_attempts_before_fail                                    = -1;
+
+/* Custom wmemcpy for testing memory error cases
+ * Returns a pointer to the destination or NULL
+ */
+wchar_t *wmemcpy(
+          wchar_t *destination,
+          const wchar_t *source,
+          size_t size )
+{
+	if( cpath_test_real_wmemcpy == NULL )
+	{
+		cpath_test_real_wmemcpy = dlsym(
+		                           RTLD_NEXT,
+		                           "wmemcpy" );
+
+		if( cpath_test_real_wmemcpy == NULL )
+		{
+			return( NULL );
+		}
+	}
+	if( cpath_test_wmemcpy_attempts_before_fail == 0 )
+	{
+		cpath_test_wmemcpy_attempts_before_fail = -1;
+
+		return( NULL );
+	}
+	else if( cpath_test_wmemcpy_attempts_before_fail > 0 )
+	{
+		cpath_test_wmemcpy_attempts_before_fail--;
+	}
+	destination = cpath_test_real_wmemcpy(
+	               destination,
+	               source,
+	               size );
+
+	return( destination );
+}
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) && defined( HAVE_WMEMCPY ) */
 
 #endif /* defined( HAVE_CPATH_TEST_FUNCTION_HOOK ) */
 
@@ -155,7 +235,7 @@ int cpath_test_CloseHandle(
 
 	/* Test regular cases
 	 */
-#ifdef TODO
+#if defined( TODO )
 	library_handle = LoadLibrary(
 	                  _SYSTEM_STRING( "kernel32.dll" ) );
 
@@ -239,7 +319,7 @@ int cpath_test_path_change_directory(
 
 	/* Test regular cases
 	 */
-#if defined( WINAPI ) && defined( __CYGWIN__)
+#if defined( WINAPI ) && defined( __CYGWIN__ )
 
 	libcpath_path_change_directory(
 	 ".",
@@ -266,7 +346,7 @@ int cpath_test_path_change_directory(
 	 "error",
 	 error );
 
-#endif /* defined( WINAPI ) && defined( __CYGWIN__) */
+#endif /* defined( WINAPI ) && defined( __CYGWIN__ ) */
 
 	/* Test error cases
 	 */
@@ -547,7 +627,7 @@ int cpath_test_path_get_current_working_directory(
 
 #if defined( HAVE_CPATH_TEST_FUNCTION_HOOK )
 
-	/* Test libcpath_path_change_directory with getcwd failing
+	/* Test libcpath_path_get_current_working_directory with getcwd failing
 	 */
 	cpath_test_getcwd_attempts_before_fail = 0;
 
@@ -1635,7 +1715,7 @@ int cpath_test_path_get_full_path(
 #endif /* defined( WINAPI ) || defined( __MINGW32__ ) */
 
 #if defined( HAVE_CPATH_TEST_FUNCTION_HOOK )
-	char long_parent_path[ 12288 ]         = "";
+	char long_parent_path[ 12288 ]          = "";
 #endif
 	libcerror_error_t *error                = NULL;
 	char *current_working_directory         = NULL;
@@ -1734,7 +1814,8 @@ int cpath_test_path_get_full_path(
 		 "error",
 		 error );
 
-		/* Skip the drive letter in the comparison, given it is determined runtime */
+		/* Skip the drive letter in the comparison, given it is determined runtime
+		 */
 #if defined( WINAPI )
 		if( ( full_path[ 0 ] != '\\' )
 		 || ( full_path[ 1 ] != '\\' )
@@ -1760,7 +1841,7 @@ int cpath_test_path_get_full_path(
 		          full_path,
 		          expected_path,
 		          expected_path_length );
-#endif
+#endif /* defined( WINAPI ) */
 
 		CPATH_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -2229,6 +2310,303 @@ int cpath_test_path_get_full_path(
 	libcerror_error_free(
 	 &error );
 
+	/* Test libcpath_path_get_full_path with root, parent-to-root, multi-parent, and 2-char segments
+	 */
+#if !defined( WINAPI ) && !defined( __MINGW32__ )
+	result = libcpath_path_get_full_path(
+	          "/",
+	          1,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "full_path",
+	 full_path );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "full_path_size",
+	 full_path_size,
+	 (size_t) 2 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = narrow_string_compare(
+	          full_path,
+	          "/",
+	          2 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 full_path );
+
+	full_path = NULL;
+
+	result = libcpath_path_get_full_path(
+	          "/dir/..",
+	          7,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "full_path",
+	 full_path );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "full_path_size",
+	 full_path_size,
+	 (size_t) 2 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = narrow_string_compare(
+	          full_path,
+	          "/",
+	          2 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 full_path );
+
+	full_path = NULL;
+
+	result = libcpath_path_get_full_path(
+	          "/a/b/c/../../d",
+	          14,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "full_path",
+	 full_path );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "full_path_size",
+	 full_path_size,
+	 (size_t) 5 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = narrow_string_compare(
+	          full_path,
+	          "/a/d",
+	          5 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 full_path );
+
+	full_path = NULL;
+
+	result = libcpath_path_get_full_path(
+	          "/ab/.a/test.txt",
+	          15,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "full_path",
+	 full_path );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "full_path_size",
+	 full_path_size,
+	 (size_t) 16 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = narrow_string_compare(
+	          full_path,
+	          "/ab/.a/test.txt",
+	          16 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 full_path );
+
+	full_path = NULL;
+
+	result = libcpath_path_get_full_path(
+	          "",
+	          1,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "full_path",
+	 full_path );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	memory_free(
+	 full_path );
+
+	full_path = NULL;
+
+#if defined( HAVE_CPATH_TEST_FUNCTION_HOOK )
+	cpath_test_getcwd_override = "/";
+
+	result = libcpath_path_get_full_path(
+	          "test.txt",
+	          8,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	if( cpath_test_getcwd_override != NULL )
+	{
+		cpath_test_getcwd_override = NULL;
+
+		if( full_path != NULL )
+		{
+			memory_free(
+			 full_path );
+
+			full_path = NULL;
+		}
+		if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	else
+	{
+		CPATH_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		CPATH_TEST_ASSERT_IS_NOT_NULL(
+		 "full_path",
+		 full_path );
+
+		CPATH_TEST_ASSERT_EQUAL_SIZE(
+		 "full_path_size",
+		 full_path_size,
+		 (size_t) 10 );
+
+		CPATH_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = narrow_string_compare(
+		          full_path,
+		          "/test.txt",
+		          10 );
+
+		CPATH_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		memory_free(
+		 full_path );
+
+		full_path = NULL;
+	}
+	cpath_test_getcwd_override = "";
+
+	result = libcpath_path_get_full_path(
+	          "test.txt",
+	          8,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	if( cpath_test_getcwd_override != NULL )
+	{
+		cpath_test_getcwd_override = NULL;
+
+		if( full_path != NULL )
+		{
+			memory_free(
+			 full_path );
+
+			full_path = NULL;
+		}
+		if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	else
+	{
+		CPATH_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CPATH_TEST_ASSERT_IS_NULL(
+		 "full_path",
+		 full_path );
+
+		CPATH_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_CPATH_TEST_FUNCTION_HOOK ) */
+#endif /* !defined( WINAPI ) && !defined( __MINGW32__ ) */
+
 #if defined( HAVE_CPATH_TEST_FUNCTION_HOOK )
 
 	/* Test a path with a sequence of parent segments that
@@ -2254,14 +2632,16 @@ int cpath_test_path_get_full_path(
 	 "error",
 	 error );
 
-	libcpath_error_free(
+	libcerror_error_free(
 	 &error );
 
 	/* Test a path with more parent segments than could possibly
 	 * exist in the current working directory, which is bounded by
 	 * the maximum path length of PATH_MAX
 	 */
-	for( path_index = 0; path_index < 4096; path_index++ )
+	for( path_index = 0;
+	     path_index < 4096;
+	     path_index++ )
 	{
 		long_parent_path[ long_parent_path_index++ ] = '.';
 		long_parent_path[ long_parent_path_index++ ] = '.';
@@ -2296,7 +2676,7 @@ int cpath_test_path_get_full_path(
 	libcerror_error_free(
 	 &error );
 
-	/* Test libcpath_path_change_directory with getcwd failing
+	/* Test libcpath_path_get_full_path with getcwd failing
 	 */
 	cpath_test_getcwd_attempts_before_fail = 0;
 
@@ -2783,8 +3163,11 @@ on_error:
 int cpath_test_path_get_sanitized_character_size(
      void )
 {
+	char special_characters[ 13 ]   = { '!', '$', '%', '&', '*', '+', ':', ';', '<', '>', '?', '|', 0x7f };
+
 	libcerror_error_t *error        = NULL;
 	size_t sanitized_character_size = 0;
+	int character_index             = 0;
 	int result                      = 0;
 
 	/* Test regular cases
@@ -2827,24 +3210,29 @@ int cpath_test_path_get_sanitized_character_size(
 	 "error",
 	 error );
 
-	result = libcpath_path_get_sanitized_character_size(
-	          '!',
-	          &sanitized_character_size,
-	          &error );
+	for( character_index = 0;
+	     character_index < 13;
+	     character_index++ )
+	{
+		result = libcpath_path_get_sanitized_character_size(
+		          special_characters[ character_index ],
+		          &sanitized_character_size,
+		          &error );
 
-	CPATH_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
+		CPATH_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
 
-	CPATH_TEST_ASSERT_EQUAL_SIZE(
-	 "sanitized_character_size",
-	 sanitized_character_size,
-	 (size_t) 4 );
+		CPATH_TEST_ASSERT_EQUAL_SIZE(
+		 "sanitized_character_size",
+		 sanitized_character_size,
+		 (size_t) 4 );
 
-	CPATH_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
+		CPATH_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
 
 	result = libcpath_path_get_sanitized_character_size(
 	          'A',
@@ -2938,6 +3326,86 @@ int cpath_test_path_get_sanitized_character(
 	expected_sanitized_path = "^x00";
 #else
 	expected_sanitized_path = "\\x00";
+#endif
+
+	result = narrow_string_compare(
+	          sanitized_path,
+	          expected_sanitized_path,
+	          4 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	sanitized_path_index = 0;
+
+	result = libcpath_path_get_sanitized_character(
+	          ':',
+	          4,
+	          sanitized_path,
+	          32,
+	          &sanitized_path_index,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "sanitized_path_index",
+	 sanitized_path_index,
+	 (size_t) 4 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( WINAPI ) || defined( __MINGW32__ )
+	expected_sanitized_path = "^x3a";
+#else
+	expected_sanitized_path = "\\x3a";
+#endif
+
+	result = narrow_string_compare(
+	          sanitized_path,
+	          expected_sanitized_path,
+	          4 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	sanitized_path_index = 0;
+
+	result = libcpath_path_get_sanitized_character(
+	          (char) 0xaa,
+	          4,
+	          sanitized_path,
+	          32,
+	          &sanitized_path_index,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "sanitized_path_index",
+	 sanitized_path_index,
+	 (size_t) 4 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( WINAPI ) || defined( __MINGW32__ )
+	expected_sanitized_path = "^xaa";
+#else
+	expected_sanitized_path = "\\xaa";
 #endif
 
 	result = narrow_string_compare(
@@ -3149,6 +3617,33 @@ int cpath_test_path_get_sanitized_character(
 	          sanitized_path,
 	          32,
 	          NULL,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "sanitized_path_index",
+	 sanitized_path_index,
+	 (size_t) 0 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	sanitized_path_index = 0;
+
+	result = libcpath_path_get_sanitized_character(
+	          (char) 0,
+	          4,
+	          sanitized_path,
+	          2,
+	          &sanitized_path_index,
 	          &error );
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
@@ -3418,6 +3913,25 @@ int cpath_test_path_get_sanitized_filename(
 	result = libcpath_path_get_sanitized_filename(
 	          NULL,
 	          test_filename_length,
+	          &sanitized_filename,
+	          &sanitized_filename_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcpath_path_get_sanitized_filename(
+	          test_filename,
+	          0,
 	          &sanitized_filename,
 	          &sanitized_filename_size,
 	          &error );
@@ -3738,6 +4252,25 @@ int cpath_test_path_get_sanitized_path(
 
 	result = libcpath_path_get_sanitized_path(
 	          test_path,
+	          0,
+	          &sanitized_path,
+	          &sanitized_path_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcpath_path_get_sanitized_path(
+	          test_path,
 	          (size_t) -1,
 	          &sanitized_path,
 	          &sanitized_path_size,
@@ -4027,6 +4560,45 @@ int cpath_test_path_join(
 	 "path_size",
 	 path_size,
 	 (size_t) 27 );
+
+#if defined( WINAPI ) || defined( __MINGW32__ )
+	result = libcpath_path_join(
+	          &path,
+	          &path_size,
+	          "\\",
+	          1,
+	          "\\",
+	          1,
+	          &error );
+#else
+	result = libcpath_path_join(
+	          &path,
+	          &path_size,
+	          "/",
+	          1,
+	          "/",
+	          1,
+	          &error );
+#endif
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "path_size",
+	 path_size,
+	 (size_t) 2 );
+
+	memory_free(
+	 path );
+
+	path = NULL;
 
 	/* Test error cases
 	 */
@@ -4562,7 +5134,7 @@ int cpath_test_path_change_directory_wide(
 
 	/* Test regular cases
 	 */
-#if defined( WINAPI ) && defined( __CYGWIN__)
+#if defined( WINAPI ) && defined( __CYGWIN__ )
 
 	libcpath_path_change_directory_wide(
 	 L".",
@@ -4589,8 +5161,7 @@ int cpath_test_path_change_directory_wide(
 	 "error",
 	 error );
 
-#endif /* defined( WINAPI ) && defined( __CYGWIN__) */
-
+#endif /* defined( WINAPI ) && defined( __CYGWIN__ ) */
 
 	/* Test error cases
 	 */
@@ -4997,6 +5568,41 @@ int cpath_test_path_get_current_working_directory_wide(
 		 &error );
 	}
 #endif /* defined( HAVE_CPATH_TEST_MEMORY ) */
+
+#if defined( HAVE_CPATH_TEST_FUNCTION_HOOK )
+
+	/* Test libcpath_path_get_current_working_directory_wide with getcwd failing
+	 */
+	cpath_test_getcwd_attempts_before_fail = 0;
+
+	result = libcpath_path_get_current_working_directory_wide(
+	          &current_working_directory,
+	          &current_working_directory_size,
+	          &error );
+
+	if( cpath_test_getcwd_attempts_before_fail != -1 )
+	{
+		cpath_test_getcwd_attempts_before_fail = -1;
+	}
+	else
+	{
+		CPATH_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CPATH_TEST_ASSERT_IS_NULL(
+		 "current_working_directory",
+		 current_working_directory );
+
+		CPATH_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_CPATH_TEST_FUNCTION_HOOK ) */
 
 	return( 1 );
 
@@ -6072,6 +6678,9 @@ int cpath_test_path_get_full_path_wide(
 	size_t path_length                      = 0;
 #if defined( HAVE_CPATH_TEST_FUNCTION_HOOK )
 	int long_parent_path_index              = 0;
+#if defined( HAVE_WMEMCPY )
+	int wmemcpy_attempt                     = 0;
+#endif
 #endif
 	int path_index                          = 0;
 	int result                              = 0;
@@ -6160,7 +6769,8 @@ int cpath_test_path_get_full_path_wide(
 		 full_path_size,
 		 full_path_length + 1 );
 
-		/* Skip the drive letter in the comparison, given it is determined runtime */
+		/* Skip the drive letter in the comparison, given it is determined runtime
+		 */
 
 #if defined( WINAPI )
 		if( ( full_path[ 0 ] != (wchar_t) '\\' )
@@ -6187,7 +6797,7 @@ int cpath_test_path_get_full_path_wide(
 		          full_path,
 		          expected_path,
 		          expected_path_length );
-#endif
+#endif /* defined( WINAPI ) */
 
 		CPATH_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -6648,6 +7258,350 @@ int cpath_test_path_get_full_path_wide(
 	libcerror_error_free(
 	 &error );
 
+	/* Test libcpath_path_get_full_path_wide with root, parent-to-root, multi-parent, and 2-char segments
+	 */
+#if !defined( WINAPI ) && !defined( __MINGW32__ )
+	result = libcpath_path_get_full_path_wide(
+	          L"/",
+	          1,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "full_path",
+	 full_path );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "full_path_size",
+	 full_path_size,
+	 (size_t) 2 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = wide_string_compare(
+	          full_path,
+	          L"/",
+	          2 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 full_path );
+
+	full_path = NULL;
+
+	result = libcpath_path_get_full_path_wide(
+	          L"/dir/..",
+	          7,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "full_path",
+	 full_path );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "full_path_size",
+	 full_path_size,
+	 (size_t) 2 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = wide_string_compare(
+	          full_path,
+	          L"/",
+	          2 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 full_path );
+
+	full_path = NULL;
+
+	result = libcpath_path_get_full_path_wide(
+	          L"/a/b/c/../../d",
+	          14,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "full_path",
+	 full_path );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "full_path_size",
+	 full_path_size,
+	 (size_t) 5 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = wide_string_compare(
+	          full_path,
+	          L"/a/d",
+	          5 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 full_path );
+
+	full_path = NULL;
+
+	result = libcpath_path_get_full_path_wide(
+	          L"/ab/.a/test.txt",
+	          15,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "full_path",
+	 full_path );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "full_path_size",
+	 full_path_size,
+	 (size_t) 16 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = wide_string_compare(
+	          full_path,
+	          L"/ab/.a/test.txt",
+	          16 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 full_path );
+
+	full_path = NULL;
+
+	result = libcpath_path_get_full_path_wide(
+	          L"",
+	          1,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "full_path",
+	 full_path );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	memory_free(
+	 full_path );
+
+	full_path = NULL;
+
+#if defined( HAVE_CPATH_TEST_FUNCTION_HOOK )
+	cpath_test_getcwd_override = "/";
+
+	result = libcpath_path_get_full_path_wide(
+	          L"test.txt",
+	          8,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	if( cpath_test_getcwd_override != NULL )
+	{
+		cpath_test_getcwd_override = NULL;
+
+		if( full_path != NULL )
+		{
+			memory_free(
+			 full_path );
+
+			full_path = NULL;
+		}
+		if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	else
+	{
+		CPATH_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		CPATH_TEST_ASSERT_IS_NOT_NULL(
+		 "full_path",
+		 full_path );
+
+		CPATH_TEST_ASSERT_EQUAL_SIZE(
+		 "full_path_size",
+		 full_path_size,
+		 (size_t) 10 );
+
+		CPATH_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = wide_string_compare(
+		          full_path,
+		          L"/test.txt",
+		          10 );
+
+		CPATH_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		memory_free(
+		 full_path );
+
+		full_path = NULL;
+	}
+	cpath_test_getcwd_override = "";
+
+	result = libcpath_path_get_full_path_wide(
+	          L"test.txt",
+	          8,
+	          &full_path,
+	          &full_path_size,
+	          &error );
+
+	if( cpath_test_getcwd_override != NULL )
+	{
+		cpath_test_getcwd_override = NULL;
+
+		if( full_path != NULL )
+		{
+			memory_free(
+			 full_path );
+
+			full_path = NULL;
+		}
+		if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	else
+	{
+		CPATH_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CPATH_TEST_ASSERT_IS_NULL(
+		 "full_path",
+		 full_path );
+
+		CPATH_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+#if defined( HAVE_WMEMCPY )
+	/* Test libcpath_path_get_full_path_wide with wmemcpy failing
+	 */
+	for( wmemcpy_attempt = 0;
+	     wmemcpy_attempt < 32;
+	     wmemcpy_attempt++ )
+	{
+		cpath_test_wmemcpy_attempts_before_fail = wmemcpy_attempt;
+
+		result = libcpath_path_get_full_path_wide(
+		          L"test.txt",
+		          8,
+		          &full_path,
+		          &full_path_size,
+		          &error );
+
+		if( cpath_test_wmemcpy_attempts_before_fail != -1 )
+		{
+			cpath_test_wmemcpy_attempts_before_fail = -1;
+
+			if( full_path != NULL )
+			{
+				memory_free(
+				 full_path );
+
+				full_path = NULL;
+			}
+			break;
+		}
+		CPATH_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CPATH_TEST_ASSERT_IS_NULL(
+		 "full_path",
+		 full_path );
+
+		CPATH_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_WMEMCPY ) */
+#endif /* defined( HAVE_CPATH_TEST_FUNCTION_HOOK ) */
+#endif /* !defined( WINAPI ) && !defined( __MINGW32__ ) */
+
 #if defined( HAVE_CPATH_TEST_FUNCTION_HOOK )
 
 	/* Test a path with a sequence of parent segments that
@@ -6673,14 +7627,16 @@ int cpath_test_path_get_full_path_wide(
 	 "error",
 	 error );
 
-	libcpath_error_free(
+	libcerror_error_free(
 	 &error );
 
 	/* Test a path with more parent segments than could possibly
 	 * exist in the current working directory, which is bounded by
 	 * the maximum path length of PATH_MAX
 	 */
-	for( path_index = 0; path_index < 4096; path_index++ )
+	for( path_index = 0;
+	     path_index < 4096;
+	     path_index++ )
 	{
 		long_parent_path[ long_parent_path_index++ ] = L'.';
 		long_parent_path[ long_parent_path_index++ ] = L'.';
@@ -6715,7 +7671,7 @@ int cpath_test_path_get_full_path_wide(
 	libcerror_error_free(
 	 &error );
 
-	/* Test libcpath_path_change_directory with getcwd failing
+	/* Test libcpath_path_get_full_path_wide with getcwd failing
 	 */
 	cpath_test_getcwd_attempts_before_fail = 0;
 
@@ -7075,9 +8031,17 @@ on_error:
 int cpath_test_path_get_sanitized_character_size_wide(
      void )
 {
-	libcerror_error_t *error        = NULL;
-	size_t sanitized_character_size = 0;
-	int result                      = 0;
+	wchar_t special_characters[ 13 ] = {
+		(wchar_t) '!', (wchar_t) '$', (wchar_t) '%', (wchar_t) '&',
+		(wchar_t) '*', (wchar_t) '+', (wchar_t) ':', (wchar_t) ';',
+		(wchar_t) '<', (wchar_t) '>', (wchar_t) '?', (wchar_t) '|',
+		(wchar_t) 0x7f
+	};
+
+	libcerror_error_t *error         = NULL;
+	size_t sanitized_character_size  = 0;
+	int character_index              = 0;
+	int result                       = 0;
 
 	/* Test regular cases
 	 */
@@ -7119,24 +8083,29 @@ int cpath_test_path_get_sanitized_character_size_wide(
 	 "error",
 	 error );
 
-	result = libcpath_path_get_sanitized_character_size_wide(
-	          (wchar_t) '!',
-	          &sanitized_character_size,
-	          &error );
+	for( character_index = 0;
+	     character_index < 13;
+	     character_index++ )
+	{
+		result = libcpath_path_get_sanitized_character_size_wide(
+		          special_characters[ character_index ],
+		          &sanitized_character_size,
+		          &error );
 
-	CPATH_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
+		CPATH_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
 
-	CPATH_TEST_ASSERT_EQUAL_SIZE(
-	 "sanitized_character_size",
-	 sanitized_character_size,
-	 (size_t) 4 );
+		CPATH_TEST_ASSERT_EQUAL_SIZE(
+		 "sanitized_character_size",
+		 sanitized_character_size,
+		 (size_t) 4 );
 
-	CPATH_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
+		CPATH_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
 
 	result = libcpath_path_get_sanitized_character_size_wide(
 	          (wchar_t) 'A',
@@ -7230,6 +8199,86 @@ int cpath_test_path_get_sanitized_character_wide(
 	expected_sanitized_path = L"^x00";
 #else
 	expected_sanitized_path = L"\\x00";
+#endif
+
+	result = wide_string_compare(
+	          sanitized_path,
+	          expected_sanitized_path,
+	          4 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	sanitized_path_index = 0;
+
+	result = libcpath_path_get_sanitized_character_wide(
+	          (wchar_t) ':',
+	          4,
+	          sanitized_path,
+	          32,
+	          &sanitized_path_index,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "sanitized_path_index",
+	 sanitized_path_index,
+	 (size_t) 4 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( WINAPI ) || defined( __MINGW32__ )
+	expected_sanitized_path = L"^x3a";
+#else
+	expected_sanitized_path = L"\\x3a";
+#endif
+
+	result = wide_string_compare(
+	          sanitized_path,
+	          expected_sanitized_path,
+	          4 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	sanitized_path_index = 0;
+
+	result = libcpath_path_get_sanitized_character_wide(
+	          (wchar_t) 0xaa,
+	          4,
+	          sanitized_path,
+	          32,
+	          &sanitized_path_index,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "sanitized_path_index",
+	 sanitized_path_index,
+	 (size_t) 4 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( WINAPI ) || defined( __MINGW32__ )
+	expected_sanitized_path = L"^xaa";
+#else
+	expected_sanitized_path = L"\\xaa";
 #endif
 
 	result = wide_string_compare(
@@ -7441,6 +8490,33 @@ int cpath_test_path_get_sanitized_character_wide(
 	          sanitized_path,
 	          32,
 	          NULL,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "sanitized_path_index",
+	 sanitized_path_index,
+	 (size_t) 0 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	sanitized_path_index = 0;
+
+	result = libcpath_path_get_sanitized_character_wide(
+	          (wchar_t) 0,
+	          4,
+	          sanitized_path,
+	          2,
+	          &sanitized_path_index,
 	          &error );
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
@@ -7710,6 +8786,25 @@ int cpath_test_path_get_sanitized_filename_wide(
 	result = libcpath_path_get_sanitized_filename_wide(
 	          NULL,
 	          test_filename_length,
+	          &sanitized_filename,
+	          &sanitized_filename_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcpath_path_get_sanitized_filename_wide(
+	          test_filename,
+	          0,
 	          &sanitized_filename,
 	          &sanitized_filename_size,
 	          &error );
@@ -8030,6 +9125,25 @@ int cpath_test_path_get_sanitized_path_wide(
 
 	result = libcpath_path_get_sanitized_path_wide(
 	          test_path,
+	          0,
+	          &sanitized_path,
+	          &sanitized_path_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcpath_path_get_sanitized_path_wide(
+	          test_path,
 	          (size_t) -1,
 	          &sanitized_path,
 	          &sanitized_path_size,
@@ -8320,6 +9434,45 @@ int cpath_test_path_join_wide(
 	 path_size,
 	 (size_t) 27 );
 
+#if defined( WINAPI ) || defined( __MINGW32__ )
+	result = libcpath_path_join_wide(
+	          &path,
+	          &path_size,
+	          L"\\",
+	          1,
+	          L"\\",
+	          1,
+	          &error );
+#else
+	result = libcpath_path_join_wide(
+	          &path,
+	          &path_size,
+	          L"/",
+	          1,
+	          L"/",
+	          1,
+	          &error );
+#endif
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "path_size",
+	 path_size,
+	 (size_t) 2 );
+
+	memory_free(
+	 path );
+
+	path = NULL;
+
 	/* Test error cases
 	 */
 	result = libcpath_path_join_wide(
@@ -8524,6 +9677,106 @@ int cpath_test_path_join_wide(
 		 &error );
 	}
 #endif /* defined( HAVE_CPATH_TEST_MEMORY ) */
+
+#if defined( HAVE_CPATH_TEST_FUNCTION_HOOK ) && defined( HAVE_WMEMCPY )
+
+	/* Test libcpath_path_join_wide with wmemcpy failing
+	 */
+	cpath_test_wmemcpy_attempts_before_fail = 0;
+
+	result = libcpath_path_join_wide(
+	          &path,
+	          &path_size,
+	          test_path1,
+	          13,
+	          test_path2,
+	          12,
+	          &error );
+
+	if( cpath_test_wmemcpy_attempts_before_fail != -1 )
+	{
+		cpath_test_wmemcpy_attempts_before_fail = -1;
+
+		if( path != NULL )
+		{
+			memory_free(
+			 path );
+
+			path = NULL;
+		}
+	}
+	else
+	{
+		CPATH_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CPATH_TEST_ASSERT_IS_NULL(
+		 "path",
+		 path );
+
+		CPATH_TEST_ASSERT_EQUAL_SIZE(
+		 "path_size",
+		 path_size,
+		 (size_t) 0 );
+
+		CPATH_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libcpath_path_join_wide with the second wmemcpy failing
+	 */
+	cpath_test_wmemcpy_attempts_before_fail = 1;
+
+	result = libcpath_path_join_wide(
+	          &path,
+	          &path_size,
+	          test_path1,
+	          13,
+	          test_path2,
+	          12,
+	          &error );
+
+	if( cpath_test_wmemcpy_attempts_before_fail != -1 )
+	{
+		cpath_test_wmemcpy_attempts_before_fail = -1;
+
+		if( path != NULL )
+		{
+			memory_free(
+			 path );
+
+			path = NULL;
+		}
+	}
+	else
+	{
+		CPATH_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CPATH_TEST_ASSERT_IS_NULL(
+		 "path",
+		 path );
+
+		CPATH_TEST_ASSERT_EQUAL_SIZE(
+		 "path_size",
+		 path_size,
+		 (size_t) 0 );
+
+		CPATH_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_CPATH_TEST_FUNCTION_HOOK ) && defined( HAVE_WMEMCPY ) */
 
 	return( 1 );
 

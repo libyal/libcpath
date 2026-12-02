@@ -23,8 +23,8 @@
 #include <file_stream.h>
 #include <narrow_string.h>
 #include <system_string.h>
-#include <wide_string.h>
 #include <types.h>
+#include <wide_string.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
@@ -296,7 +296,8 @@ int cpath_test_system_string_copy_to_narrow_string(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add test with failing system_string_copy */
+	/* TODO add test with failing system_string_copy
+	 */
 
 	return( 1 );
 
@@ -564,7 +565,8 @@ int cpath_test_system_string_copy_from_narrow_string(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add test with failing system_string_copy */
+	/* TODO add test with failing system_string_copy
+	 */
 
 	return( 1 );
 
@@ -920,7 +922,8 @@ int cpath_test_system_string_copy_to_wide_string(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add test with failing system_string_copy */
+	/* TODO add test with failing system_string_copy
+	 */
 
 	return( 1 );
 
@@ -1274,7 +1277,8 @@ int cpath_test_system_string_copy_from_wide_string(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add test with failing system_string_copy */
+	/* TODO add test with failing system_string_copy
+	 */
 
 	return( 1 );
 

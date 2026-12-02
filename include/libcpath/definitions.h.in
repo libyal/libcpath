@@ -36,5 +36,5 @@
 #define LIBCPATH_SEPARATOR	'/'
 #endif
 
-#endif  /* !defined( _LIBCPATH_DEFINITIONS_H ) */
+#endif /* !defined( _LIBCPATH_DEFINITIONS_H ) */
 

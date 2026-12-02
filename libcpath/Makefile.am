@@ -14,11 +14,11 @@ libcpath_la_SOURCES = \
 	libcpath_definitions.h \
 	libcpath_error.c libcpath_error.h \
 	libcpath_extern.h \
-	libcpath_path.c libcpath_path.h \
 	libcpath_libcerror.h \
 	libcpath_libclocale.h \
 	libcpath_libcsplit.h \
 	libcpath_libuna.h \
+	libcpath_path.c libcpath_path.h \
 	libcpath_support.c libcpath_support.h \
 	libcpath_system_string.c libcpath_system_string.h \
 	libcpath_unused.h
@@ -32,9 +32,9 @@ libcpath_la_LIBADD = \
 libcpath_la_LDFLAGS = -no-undefined -version-info 1:0:0
 
 EXTRA_DIST = \
-	libcpath_definitions.h.in \
 	libcpath.rc \
-	libcpath.rc.in
+	libcpath.rc.in \
+	libcpath_definitions.h.in
 
 DISTCLEANFILES = \
 	libcpath_definitions.h \

@@ -69,9 +69,9 @@ int libcpath_path_get_current_working_directory(
 
 DWORD libcpath_GetFullPathNameA(
        LPCSTR filename,
-       DWORD  buffer_size,
-       LPSTR  buffer,
-       LPSTR  *file_part )
+       DWORD buffer_size,
+       LPSTR buffer,
+       LPSTR *file_part );
 
 #endif /* defined( WINAPI ) && ( WINVER <= 0x0500 ) */
 
@@ -192,9 +192,9 @@ int libcpath_path_get_current_working_directory_wide(
 
 DWORD libcpath_GetFullPathNameW(
        LPCWSTR filename,
-       DWORD  buffer_size,
-       LPWSTR  buffer,
-       LPWSTR  *file_part )
+       DWORD buffer_size,
+       LPWSTR buffer,
+       LPWSTR *file_part );
 
 #endif /* defined( WINAPI ) && ( WINVER <= 0x0500 ) */
 
