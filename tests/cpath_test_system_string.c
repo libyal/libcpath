@@ -49,6 +49,7 @@ int cpath_test_system_string_size_to_narrow_string(
 {
 	libcerror_error_t *error  = NULL;
 	size_t narrow_string_size = 0;
+	int codepage              = 0;
 	int result                = 0;
 
 	result = libcpath_system_string_size_to_narrow_string(
@@ -66,6 +67,67 @@ int cpath_test_system_string_size_to_narrow_string(
 	 "narrow_string_size",
 	 narrow_string_size,
 	 (size_t) 12 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with an alternate codepage
+	 */
+	result = libclocale_codepage_get(
+	          &codepage,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libclocale_codepage_set(
+	          ( codepage == 0 ) ? LIBCLOCALE_CODEPAGE_WINDOWS_1252 : 0,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcpath_system_string_size_to_narrow_string(
+	          _SYSTEM_STRING( "test string" ),
+	          12,
+	          &narrow_string_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "narrow_string_size",
+	 narrow_string_size,
+	 (size_t) 12 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libclocale_codepage_set(
+	          codepage,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	CPATH_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -147,6 +209,7 @@ int cpath_test_system_string_copy_to_narrow_string(
 	char narrow_string[ 32 ];
 
 	libcerror_error_t *error = NULL;
+	int codepage             = 0;
 	int result               = 0;
 
 	result = libcpath_system_string_copy_to_narrow_string(
@@ -154,6 +217,63 @@ int cpath_test_system_string_copy_to_narrow_string(
 	          12,
 	          narrow_string,
 	          32,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with an alternate codepage
+	 */
+	result = libclocale_codepage_get(
+	          &codepage,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libclocale_codepage_set(
+	          ( codepage == 0 ) ? LIBCLOCALE_CODEPAGE_WINDOWS_1252 : 0,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcpath_system_string_copy_to_narrow_string(
+	          _SYSTEM_STRING( "test string" ),
+	          12,
+	          narrow_string,
+	          32,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libclocale_codepage_set(
+	          codepage,
 	          &error );
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
@@ -296,9 +416,6 @@ int cpath_test_system_string_copy_to_narrow_string(
 	libcerror_error_free(
 	 &error );
 
-	/* TODO add test with failing system_string_copy
-	 */
-
 	return( 1 );
 
 on_error:
@@ -318,6 +435,7 @@ int cpath_test_system_string_size_from_narrow_string(
 {
 	libcerror_error_t *error  = NULL;
 	size_t system_string_size = 0;
+	int codepage              = 0;
 	int result                = 0;
 
 	result = libcpath_system_string_size_from_narrow_string(
@@ -335,6 +453,67 @@ int cpath_test_system_string_size_from_narrow_string(
 	 "system_string_size",
 	 system_string_size,
 	 (size_t) 12 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with an alternate codepage
+	 */
+	result = libclocale_codepage_get(
+	          &codepage,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libclocale_codepage_set(
+	          ( codepage == 0 ) ? LIBCLOCALE_CODEPAGE_WINDOWS_1252 : 0,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcpath_system_string_size_from_narrow_string(
+	          "test string",
+	          12,
+	          &system_string_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "system_string_size",
+	 system_string_size,
+	 (size_t) 12 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libclocale_codepage_set(
+	          codepage,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	CPATH_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -416,6 +595,7 @@ int cpath_test_system_string_copy_from_narrow_string(
 	system_character_t system_string[ 32 ];
 
 	libcerror_error_t *error = NULL;
+	int codepage             = 0;
 	int result               = 0;
 
 	result = libcpath_system_string_copy_from_narrow_string(
@@ -423,6 +603,63 @@ int cpath_test_system_string_copy_from_narrow_string(
 	          32,
 	          "test string",
 	          12,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with an alternate codepage
+	 */
+	result = libclocale_codepage_get(
+	          &codepage,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libclocale_codepage_set(
+	          ( codepage == 0 ) ? LIBCLOCALE_CODEPAGE_WINDOWS_1252 : 0,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcpath_system_string_copy_from_narrow_string(
+	          system_string,
+	          32,
+	          "test string",
+	          12,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libclocale_codepage_set(
+	          codepage,
 	          &error );
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
@@ -564,9 +801,6 @@ int cpath_test_system_string_copy_from_narrow_string(
 
 	libcerror_error_free(
 	 &error );
-
-	/* TODO add test with failing system_string_copy
-	 */
 
 	return( 1 );
 
