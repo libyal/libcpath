@@ -77,7 +77,7 @@ int libcpath_error_sprint(
  */
 int libcpath_error_backtrace_fprint(
      libcpath_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

@@ -33,18 +33,14 @@ extern "C" {
 #endif
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
-
 BOOL libcpath_CloseHandle(
       HANDLE file_handle );
-
-#endif /* defined( WINAPI ) && ( WINVER <= 0x0500 ) */
+#endif
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
-
 BOOL libcpath_SetCurrentDirectoryA(
       LPCSTR path );
-
-#endif /* defined( WINAPI ) && ( WINVER <= 0x0500 ) */
+#endif
 
 LIBCPATH_EXTERN \
 int libcpath_path_change_directory(
@@ -52,12 +48,10 @@ int libcpath_path_change_directory(
      libcerror_error_t **error );
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
-
 DWORD libcpath_GetCurrentDirectoryA(
        DWORD buffer_size,
        LPCSTR buffer );
-
-#endif /* defined( WINAPI ) && ( WINVER <= 0x0500 ) */
+#endif
 
 LIBCPATH_EXTERN \
 int libcpath_path_get_current_working_directory(
@@ -66,14 +60,12 @@ int libcpath_path_get_current_working_directory(
      libcerror_error_t **error );
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
-
 DWORD libcpath_GetFullPathNameA(
        LPCSTR filename,
-       DWORD  buffer_size,
-       LPSTR  buffer,
-       LPSTR  *file_part )
-
-#endif /* defined( WINAPI ) && ( WINVER <= 0x0500 ) */
+       DWORD buffer_size,
+       LPSTR buffer,
+       LPSTR *file_part );
+#endif
 
 #if defined( WINAPI )
 
@@ -148,12 +140,10 @@ int libcpath_path_join(
      libcerror_error_t **error );
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
-
 BOOL libcpath_CreateDirectoryA(
       LPCSTR path,
       SECURITY_ATTRIBUTES *security_attributes );
-
-#endif /* defined( WINAPI ) && ( WINVER <= 0x0500 ) */
+#endif
 
 LIBCPATH_EXTERN \
 int libcpath_path_make_directory(
@@ -163,11 +153,9 @@ int libcpath_path_make_directory(
 #if defined( HAVE_WIDE_CHARACTER_TYPE )
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
-
 BOOL libcpath_SetCurrentDirectoryW(
       LPCWSTR path );
-
-#endif /* defined( WINAPI ) && ( WINVER <= 0x0500 ) */
+#endif
 
 LIBCPATH_EXTERN \
 int libcpath_path_change_directory_wide(
@@ -175,12 +163,10 @@ int libcpath_path_change_directory_wide(
      libcerror_error_t **error );
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
-
 DWORD libcpath_GetCurrentDirectoryW(
        DWORD buffer_size,
        LPCWSTR buffer );
-
-#endif /* defined( WINAPI ) && ( WINVER <= 0x0500 ) */
+#endif
 
 LIBCPATH_EXTERN \
 int libcpath_path_get_current_working_directory_wide(
@@ -189,14 +175,12 @@ int libcpath_path_get_current_working_directory_wide(
      libcerror_error_t **error );
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
-
 DWORD libcpath_GetFullPathNameW(
        LPCWSTR filename,
-       DWORD  buffer_size,
-       LPWSTR  buffer,
-       LPWSTR  *file_part )
-
-#endif /* defined( WINAPI ) && ( WINVER <= 0x0500 ) */
+       DWORD buffer_size,
+       LPWSTR buffer,
+       LPWSTR *file_part );
+#endif
 
 #if defined( WINAPI )
 
@@ -271,12 +255,10 @@ int libcpath_path_join_wide(
      libcerror_error_t **error );
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
-
 BOOL libcpath_CreateDirectoryW(
       LPCWSTR path,
       SECURITY_ATTRIBUTES *security_attributes );
-
-#endif /* defined( WINAPI ) && ( WINVER <= 0x0500 ) */
+#endif
 
 LIBCPATH_EXTERN \
 int libcpath_path_make_directory_wide(

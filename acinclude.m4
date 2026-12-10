@@ -12,7 +12,7 @@ AC_DEFUN([AX_LIBCPATH_CHECK_FUNC_MKDIR],
     [AC_MSG_CHECKING(
       [how to use mkdir])
 
-    SAVE_CFLAGS="$CFLAGS"
+    BACKUP_CFLAGS="$CFLAGS"
     CFLAGS="$CFLAGS -Wall -Werror"
     AC_LANG_PUSH(C)
 
@@ -23,26 +23,26 @@ AC_DEFUN([AX_LIBCPATH_CHECK_FUNC_MKDIR],
         [[mkdir( "", 0 )]] )],
         [AC_MSG_RESULT(
           [with additional mode argument])
-        ac_cv_cv_mkdir_mode=yes],
-        [ac_cv_cv_mkdir_mode=no])
+        ac_cv_mkdir_mode=yes],
+        [ac_cv_mkdir_mode=no])
 
     AS_IF(
-      [test "x$ac_cv_cv_mkdir_mode" = xno],
+      [test "x$ac_cv_mkdir_mode" = xno],
       [AC_LINK_IFELSE(
         [AC_LANG_PROGRAM(
           [[#include <io.h>]],
           [[mkdir( "" )]] )],
         [AC_MSG_RESULT(
           [with single argument])
-        ac_cv_cv_mkdir=yes],
-        [ac_cv_cv_mkdir=no])
+        ac_cv_mkdir=yes],
+        [ac_cv_mkdir=no])
       ])
 
     AC_LANG_POP(C)
-    CFLAGS="$SAVE_CFLAGS"
+    CFLAGS="$BACKUP_CFLAGS"
 
     AS_IF(
-      [test "x$ac_cv_cv_mkdir_mode" = xno && test "x$ac_cv_cv_mkdir" = xno],
+      [test "x$ac_cv_mkdir_mode" = xno && test "x$ac_cv_mkdir" = xno],
       [AC_MSG_WARN(
         [unknown])
       ac_cv_func_mkdir=no])
@@ -56,7 +56,7 @@ AC_DEFUN([AX_LIBCPATH_CHECK_FUNC_MKDIR],
       ])
 
     AS_IF(
-      [test "x$ac_cv_cv_mkdir_mode" = xyes],
+      [test "x$ac_cv_mkdir_mode" = xyes],
       [AC_DEFINE(
         [HAVE_MKDIR_MODE],
         [1],

@@ -30,20 +30,23 @@ extern "C" {
 
 #if defined( HAVE_MEMORY_TESTS )
 
-/* Memory tests support x86, x86-64 and AArch64 architectures */
-#if defined( __x86__ ) || defined( __x86_64__ ) || defined( __aarch64__ )
+/* Memory tests only support aarch64, x86 or x86-64 architectures
+ */
+#if defined( __aarch64__ ) || defined( __x86__ ) || defined( __x86_64__ )
 
-/* Memory tests cannot be used in combination with DLLs or CygWin */
+/* Memory tests cannot be used in combination with DLLs or CygWin
+ */
 #if !defined( LIBCPATH_DLL_IMPORT ) && !defined( __CYGWIN__ )
 
-/* Memory tests require dlsym */
+/* Memory tests require dlsym
+ */
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
 
 #define HAVE_CPATH_TEST_MEMORY	1
 
 #endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) */
 #endif /* !defined( LIBCPATH_DLL_IMPORT ) && !defined( __CYGWIN__ ) */
-#endif /* defined( __x86__ ) || defined( __x86_64__ ) || defined( __aarch64__ ) */
+#endif /* defined( __aarch64__ ) || defined( __x86__ ) || defined( __x86_64__ ) */
 #endif /* defined( HAVE_MEMORY_TESTS ) */
 
 #if defined( HAVE_CPATH_TEST_MEMORY )

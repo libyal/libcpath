@@ -22,24 +22,26 @@
 #include <common.h>
 #include <memory.h>
 #include <narrow_string.h>
-#include <types.h>
-#include <wide_string.h>
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
 #include <system_string.h>
 #endif
 
+#include <types.h>
+#include <wide_string.h>
+
 #if defined( HAVE_ERRNO_H )
 #include <errno.h>
 #endif
 
-#if defined( HAVE_SYS_STAT_H )
-#include <sys/stat.h>
+#if defined( HAVE_LIMITS_H ) || defined( WINAPI )
+/* Include for PATH_MAX
+ */
+#include <limits.h>
 #endif
 
-#if defined( HAVE_LIMITS_H ) || defined( WINAPI )
-/* Include for PATH_MAX */
-#include <limits.h>
+#if defined( HAVE_SYS_STAT_H )
+#include <sys/stat.h>
 #endif
 
 #if defined( HAVE_UNISTD_H )
@@ -76,13 +78,13 @@ BOOL libcpath_CloseHandle(
 		return( FALSE );
 	}
 	function = GetProcAddress(
-		    library_handle,
-		    (LPCSTR) "CloseHandle" );
+	            library_handle,
+	            (LPCSTR) "CloseHandle" );
 
 	if( function != NULL )
 	{
 		result = function(
-			  file_handle );
+		          file_handle );
 	}
 	/* This call should be after using the function
 	 * in most cases kernel32.dll will still be available after free
@@ -121,13 +123,13 @@ BOOL libcpath_SetCurrentDirectoryA(
 		return( FALSE );
 	}
 	function = GetProcAddress(
-		    library_handle,
-		    (LPCSTR) "SetCurrentDirectoryA" );
+	            library_handle,
+	            (LPCSTR) "SetCurrentDirectoryA" );
 
 	if( function != NULL )
 	{
 		result = function(
-			  path );
+		          path );
 	}
 	/* This call should be after using the function
 	 * in most cases kernel32.dll will still be available after free
@@ -170,7 +172,7 @@ int libcpath_path_change_directory(
 
 		return( -1 );
 	}
-#if WINVER <= 0x0500
+#if ( WINVER <= 0x0500 )
 	if( libcpath_SetCurrentDirectoryA(
 	     directory_name ) == 0 )
 #else
@@ -234,7 +236,7 @@ int libcpath_path_change_directory(
 
 #else
 #error Missing change directory function
-#endif
+#endif /* defined( WINAPI ) */
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
 
@@ -257,14 +259,14 @@ DWORD libcpath_GetCurrentDirectoryA(
 		return( 0 );
 	}
 	function = GetProcAddress(
-		    library_handle,
-		    (LPCSTR) "GetCurrentDirectoryA" );
+	            library_handle,
+	            (LPCSTR) "GetCurrentDirectoryA" );
 
 	if( function != NULL )
 	{
 		result = function(
-			  buffer_size,
-			  buffer );
+		          buffer_size,
+		          buffer );
 	}
 	/* This call should be after using the function
 	 * in most cases kernel32.dll will still be available after free
@@ -333,7 +335,7 @@ int libcpath_path_get_current_working_directory(
 
 		return( -1 );
 	}
-#if WINVER <= 0x0500
+#if ( WINVER <= 0x0500 )
 	safe_current_working_directory_size = libcpath_GetCurrentDirectoryA(
 	                                       0,
 	                                       NULL );
@@ -392,7 +394,7 @@ int libcpath_path_get_current_working_directory(
 
 		goto on_error;
 	}
-#if WINVER <= 0x0500
+#if ( WINVER <= 0x0500 )
 	result = libcpath_GetCurrentDirectoryA(
 	          safe_current_working_directory_size,
 	          safe_current_working_directory );
@@ -540,7 +542,7 @@ on_error:
 
 #else
 #error Missing get current working directory function
-#endif
+#endif /* defined( WINAPI ) */
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
 
@@ -549,9 +551,9 @@ on_error:
  */
 DWORD libcpath_GetFullPathNameA(
        LPCSTR filename,
-       DWORD  buffer_size,
-       LPSTR  buffer,
-       LPSTR  *file_part )
+       DWORD buffer_size,
+       LPSTR buffer,
+       LPSTR *file_part )
 {
 	FARPROC function       = NULL;
 	HMODULE library_handle = NULL;
@@ -565,16 +567,16 @@ DWORD libcpath_GetFullPathNameA(
 		return( 0 );
 	}
 	function = GetProcAddress(
-		    library_handle,
-		    (LPCSTR) "GetFullPathNameA" );
+	            library_handle,
+	            (LPCSTR) "GetFullPathNameA" );
 
 	if( function != NULL )
 	{
 		result = function(
-			  filename,
-			  buffer_size,
-			  buffer,
-			  file_part );
+		          filename,
+		          buffer_size,
+		          buffer,
+		          file_part );
 	}
 	/* This call should be after using the function
 	 * in most cases kernel32.dll will still be available after free
@@ -982,7 +984,7 @@ int libcpath_path_get_current_working_directory_by_volume(
 
 		return( -1 );
 	}
-#if WINVER <= 0x0500
+#if ( WINVER <= 0x0500 )
 	safe_current_working_directory_size = libcpath_GetFullPathNameA(
 	                                       volume_name,
 	                                       0,
@@ -1045,7 +1047,7 @@ int libcpath_path_get_current_working_directory_by_volume(
 
 		goto on_error;
 	}
-#if WINVER <= 0x0500
+#if ( WINVER <= 0x0500 )
 	result = libcpath_GetFullPathNameA(
 	          volume_name,
 	          safe_current_working_directory_size,
@@ -1551,7 +1553,7 @@ int libcpath_path_get_full_path(
 						 error,
 						 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 						 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
-						 "%s: missing last used path string string segment: %d.",
+						 "%s: missing last used path string segment: %d.",
 						 function,
 						 last_used_path_segment_index );
 
@@ -1560,7 +1562,7 @@ int libcpath_path_get_full_path(
 					/* Remove the size of the parent directory name and a directory separator
 					 * Note that the size includes the end of string character
 					 */
-					if( current_directory_string_segment_size < safe_full_path_size )
+					if( last_used_path_string_segment_size < safe_full_path_size )
 					{
 						safe_full_path_size -= last_used_path_string_segment_size;
 					}
@@ -2132,8 +2134,12 @@ int libcpath_path_get_full_path(
 		full_path_prefix_length += 1;
 #endif
 	}
+#if defined( __MINGW32__ )
 	if( ( path_type == LIBCPATH_TYPE_RELATIVE )
 	 || ( path_index != current_directory_index ) )
+#else
+	if( path_type == LIBCPATH_TYPE_RELATIVE )
+#endif
 	{
 		if( libcpath_path_get_current_working_directory(
 		     &current_directory,
@@ -2165,6 +2171,7 @@ int libcpath_path_get_full_path(
 		current_directory_length = narrow_string_length(
 		                            current_directory );
 
+#if defined( __MINGW32__ )
 		if( current_directory_index > current_directory_length )
 		{
 			libcerror_error_set(
@@ -2177,9 +2184,27 @@ int libcpath_path_get_full_path(
 			goto on_error;
 		}
 		current_directory_length -= current_directory_index;
+#endif /* defined( __MINGW32__ ) */
 	}
 	if( path_type == LIBCPATH_TYPE_RELATIVE )
 	{
+		/* If the path is relative
+		 * add the size of the current working directory
+		 * a directory separator, if necessary
+		 */
+		safe_full_path_size = current_directory_length;
+
+		if( current_directory_length >= 1 )
+		{
+			if( current_directory[ current_directory_index + current_directory_length - 1 ] == LIBCPATH_SEPARATOR )
+			{
+				current_directory_length--;
+			}
+			else
+			{
+				safe_full_path_size++;
+			}
+		}
 		if( libcsplit_narrow_string_split(
 		     &( current_directory[ current_directory_index ] ),
 		     current_directory_length + 1,
@@ -2211,19 +2236,8 @@ int libcpath_path_get_full_path(
 			goto on_error;
 		}
 		current_directory_segment_index = current_directory_number_of_segments - 1;
-
-		/* If the path is relative
-		 * add the size of the current working directory
-		 * a directory separator, if necessary
-		 */
-		safe_full_path_size = current_directory_length;
-
-		if( ( current_directory_length >= 1 )
-		 && ( current_directory[ current_directory_length - 1 ] != LIBCPATH_SEPARATOR ) )
-		{
-			safe_full_path_size++;
-		}
 	}
+#if defined( __MINGW32__ )
 	if( path_index > path_length )
 	{
 		libcerror_error_set(
@@ -2235,6 +2249,8 @@ int libcpath_path_get_full_path(
 
 		goto on_error;
 	}
+#endif /* defined( __MINGW32__ ) */
+
 	if( libcsplit_narrow_string_split(
 	     &( path[ path_index ] ),
 	     ( path_length - path_index ) + 1,
@@ -2417,7 +2433,7 @@ int libcpath_path_get_full_path(
 						 error,
 						 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 						 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
-						 "%s: missing last used path string string segment: %d.",
+						 "%s: missing last used path string segment: %d.",
 						 function,
 						 last_used_path_segment_index );
 
@@ -2722,8 +2738,14 @@ int libcpath_path_get_full_path(
 			}
 		}
 	}
-	safe_full_path[ full_path_index - 1 ] = 0;
-
+	if( full_path_index > full_path_prefix_length )
+	{
+		safe_full_path[ full_path_index - 1 ] = 0;
+	}
+	else
+	{
+		safe_full_path[ full_path_index ] = 0;
+	}
 	if( path_split_string != NULL )
 	{
 		if( libcsplit_narrow_split_string_free(
@@ -2949,12 +2971,12 @@ int libcpath_path_get_sanitized_character(
 		sanitized_path[ safe_sanitized_path_index++ ] = LIBCPATH_ESCAPE_CHARACTER;
 		sanitized_path[ safe_sanitized_path_index++ ] = LIBCPATH_ESCAPE_CHARACTER;
 	}
-	else if( sanitized_character_size == 4 )
+	else
 	{
 		lower_nibble = character & 0x0f;
 		upper_nibble = ( character >> 4 ) & 0x0f;
 
-		if( lower_nibble > 10 )
+		if( lower_nibble >= 10 )
 		{
 			lower_nibble += 'a' - 10;
 		}
@@ -2962,7 +2984,7 @@ int libcpath_path_get_sanitized_character(
 		{
 			lower_nibble += '0';
 		}
-		if( upper_nibble > 10 )
+		if( upper_nibble >= 10 )
 		{
 			upper_nibble += 'a' - 10;
 		}
@@ -3130,7 +3152,7 @@ int libcpath_path_get_sanitized_filename(
 		     filename[ filename_index ],
 		     sanitized_character_size,
 		     safe_sanitized_filename,
-		     safe_sanitized_filename_size,
+		     safe_sanitized_filename_size - 1,
 		     &sanitized_filename_index,
 		     error ) != 1 )
 		{
@@ -3138,7 +3160,7 @@ int libcpath_path_get_sanitized_filename(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to determine sanitize character size.",
+			 "%s: unable to retrieve sanitized character.",
 			 function );
 
 			goto on_error;
@@ -3330,7 +3352,7 @@ int libcpath_path_get_sanitized_path(
 		     path[ path_index ],
 		     sanitized_character_size,
 		     safe_sanitized_path,
-		     safe_sanitized_path_size,
+		     safe_sanitized_path_size - 1,
 		     &sanitized_path_index,
 		     error ) != 1 )
 		{
@@ -3338,22 +3360,11 @@ int libcpath_path_get_sanitized_path(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to determine sanitize character size.",
+			 "%s: unable to retrieve sanitized character.",
 			 function );
 
 			goto on_error;
 		}
-	}
-	if( sanitized_path_index >= safe_sanitized_path_size )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid sanitized path index value out of bounds.",
-		 function );
-
-		goto on_error;
 	}
 	safe_sanitized_path[ sanitized_path_index ] = 0;
 
@@ -3464,7 +3475,8 @@ int libcpath_path_join(
 
 		return( -1 );
 	}
-/* TODO strip other patterns like /./ */
+	/* TODO strip other patterns like /./
+	 */
 	while( directory_name_length > 0 )
 	{
 		if( directory_name[ directory_name_length - 1 ] != (char) LIBCPATH_SEPARATOR )
@@ -3574,14 +3586,14 @@ BOOL libcpath_CreateDirectoryA(
 		return( 0 );
 	}
 	function = GetProcAddress(
-		    library_handle,
-		    (LPCSTR) "CreateDirectoryA" );
+	            library_handle,
+	            (LPCSTR) "CreateDirectoryA" );
 
 	if( function != NULL )
 	{
 		result = function(
-			  path,
-			  security_attributes );
+		          path,
+		          security_attributes );
 	}
 	/* This call should be after using the function
 	 * in most cases kernel32.dll will still be available after free
@@ -3624,7 +3636,7 @@ int libcpath_path_make_directory(
 
 		return( -1 );
 	}
-#if WINVER <= 0x0500
+#if ( WINVER <= 0x0500 )
 	if( libcpath_CreateDirectoryA(
 	     directory_name,
 	     NULL ) == 0 )
@@ -3697,7 +3709,7 @@ int libcpath_path_make_directory(
 
 #else
 #error Missing make directory function
-#endif
+#endif /* defined( WINAPI ) */
 
 #if defined( HAVE_WIDE_CHARACTER_TYPE )
 
@@ -3725,13 +3737,13 @@ BOOL libcpath_SetCurrentDirectoryW(
 		return( FALSE );
 	}
 	function = GetProcAddress(
-		    library_handle,
-		    (LPCSTR) "SetCurrentDirectoryW" );
+	            library_handle,
+	            (LPCSTR) "SetCurrentDirectoryW" );
 
 	if( function != NULL )
 	{
 		result = function(
-			  path );
+		          path );
 	}
 	/* This call should be after using the function
 	 * in most cases kernel32.dll will still be available after free
@@ -3774,7 +3786,7 @@ int libcpath_path_change_directory_wide(
 
 		return( -1 );
 	}
-#if WINVER <= 0x0500
+#if ( WINVER <= 0x0500 )
 	if( libcpath_SetCurrentDirectoryW(
 	     directory_name ) == 0 )
 #else
@@ -3808,7 +3820,7 @@ int libcpath_path_change_directory_wide(
      libcerror_error_t **error )
 {
 	static char *function             = "libcpath_path_change_directory_wide";
-	char *narrow_directory_name       = 0;
+	char *narrow_directory_name       = NULL;
 	size_t directory_name_length      = 0;
 	size_t narrow_directory_name_size = 0;
 
@@ -3841,8 +3853,7 @@ int libcpath_path_change_directory_wide(
 
 		goto on_error;
 	}
-	if( ( narrow_directory_name_size > (size_t) SSIZE_MAX )
-	 || ( ( sizeof( char ) * narrow_directory_name_size )  > (size_t) SSIZE_MAX ) )
+	if( narrow_directory_name_size > (size_t) SSIZE_MAX )
 	{
 		libcerror_error_set(
 		 error,
@@ -3912,7 +3923,7 @@ on_error:
 
 #else
 #error Missing change directory function
-#endif
+#endif /* defined( WINAPI ) */
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
 
@@ -3935,14 +3946,14 @@ DWORD libcpath_GetCurrentDirectoryW(
 		return( 0 );
 	}
 	function = GetProcAddress(
-		    library_handle,
-		    (LPCSTR) "GetCurrentDirectoryW" );
+	            library_handle,
+	            (LPCSTR) "GetCurrentDirectoryW" );
 
 	if( function != NULL )
 	{
 		result = function(
-			  buffer_size,
-			  buffer );
+		          buffer_size,
+		          buffer );
 	}
 	/* This call should be after using the function
 	 * in most cases kernel32.dll will still be available after free
@@ -4011,7 +4022,7 @@ int libcpath_path_get_current_working_directory_wide(
 
 		return( -1 );
 	}
-#if WINVER <= 0x0500
+#if ( WINVER <= 0x0500 )
 	safe_current_working_directory_size = libcpath_GetCurrentDirectoryW(
 	                                       0,
 	                                       NULL );
@@ -4070,10 +4081,10 @@ int libcpath_path_get_current_working_directory_wide(
 
 		goto on_error;
 	}
-#if WINVER <= 0x0500
+#if ( WINVER <= 0x0500 )
 	result = libcpath_GetCurrentDirectoryW(
 	          safe_current_working_directory_size,
-	          safe_current_working_directory )
+	          safe_current_working_directory );
 #else
 	result = GetCurrentDirectoryW(
 	          safe_current_working_directory_size,
@@ -4123,7 +4134,7 @@ int libcpath_path_get_current_working_directory_wide(
 {
 	static char *function                          = "libcpath_path_get_current_working_directory_wide";
 	wchar_t *safe_current_working_directory        = NULL;
-	char *narrow_current_working_directory         = 0;
+	char *narrow_current_working_directory         = NULL;
 	size_t narrow_current_working_directory_length = 0;
 	size_t safe_current_working_directory_size     = 0;
 
@@ -4194,7 +4205,7 @@ int libcpath_path_get_current_working_directory_wide(
 	/* Convert the current working directory to a wide string
 	 * if the platform has no wide character open function
 	 */
-	if( libcpath_system_string_size_from_narrow_string(
+	if( libcpath_system_string_size_to_wide_string(
 	     narrow_current_working_directory,
 	     narrow_current_working_directory_length + 1,
 	     &safe_current_working_directory_size,
@@ -4207,7 +4218,7 @@ int libcpath_path_get_current_working_directory_wide(
 		 "%s: unable to determine wide character current working directory size.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 	safe_current_working_directory = wide_string_allocate(
 	                                  safe_current_working_directory_size );
@@ -4277,7 +4288,7 @@ on_error:
 
 #else
 #error Missing get current working directory function
-#endif
+#endif /* defined( WINAPI ) */
 
 #if defined( WINAPI ) && ( WINVER <= 0x0500 )
 
@@ -4286,9 +4297,9 @@ on_error:
  */
 DWORD libcpath_GetFullPathNameW(
        LPCWSTR filename,
-       DWORD  buffer_size,
-       LPWSTR  buffer,
-       LPWSTR  *file_part )
+       DWORD buffer_size,
+       LPWSTR buffer,
+       LPWSTR *file_part )
 {
 	FARPROC function       = NULL;
 	HMODULE library_handle = NULL;
@@ -4302,16 +4313,16 @@ DWORD libcpath_GetFullPathNameW(
 		return( 0 );
 	}
 	function = GetProcAddress(
-		    library_handle,
-		    (LPCSTR) "GetFullPathNameW" );
+	            library_handle,
+	            (LPCSTR) "GetFullPathNameW" );
 
 	if( function != NULL )
 	{
 		result = function(
-			  filename,
-			  buffer_size,
-			  buffer,
-			  file_part );
+		          filename,
+		          buffer_size,
+		          buffer,
+		          file_part );
 	}
 	/* This call should be after using the function
 	 * in most cases kernel32.dll will still be available after free
@@ -4719,7 +4730,7 @@ int libcpath_path_get_current_working_directory_by_volume_wide(
 
 		return( -1 );
 	}
-#if WINVER <= 0x0500
+#if ( WINVER <= 0x0500 )
 	safe_current_working_directory_size = libcpath_GetFullPathNameW(
 	                                       volume_name,
 	                                       0,
@@ -4782,7 +4793,7 @@ int libcpath_path_get_current_working_directory_by_volume_wide(
 
 		goto on_error;
 	}
-#if WINVER <= 0x0500
+#if ( WINVER <= 0x0500 )
 	result = libcpath_GetFullPathNameW(
 	          volume_name,
 	          safe_current_working_directory_size,
@@ -5283,7 +5294,7 @@ int libcpath_path_get_full_path_wide(
 						 error,
 						 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 						 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
-						 "%s: missing last used path string string segment: %d.",
+						 "%s: missing last used path string segment: %d.",
 						 function,
 						 last_used_path_segment_index );
 
@@ -5864,8 +5875,12 @@ int libcpath_path_get_full_path_wide(
 		full_path_prefix_length += 1;
 #endif
 	}
+#if defined( __MINGW32__ )
 	if( ( path_type == LIBCPATH_TYPE_RELATIVE )
 	 || ( path_index != current_directory_index ) )
+#else
+	if( path_type == LIBCPATH_TYPE_RELATIVE )
+#endif
 	{
 		if( libcpath_path_get_current_working_directory_wide(
 		     &current_directory,
@@ -5897,6 +5912,7 @@ int libcpath_path_get_full_path_wide(
 		current_directory_length = wide_string_length(
 		                            current_directory );
 
+#if defined( __MINGW32__ )
 		if( current_directory_index > current_directory_length )
 		{
 			libcerror_error_set(
@@ -5909,9 +5925,27 @@ int libcpath_path_get_full_path_wide(
 			goto on_error;
 		}
 		current_directory_length -= current_directory_index;
+#endif /* defined( __MINGW32__ ) */
 	}
 	if( path_type == LIBCPATH_TYPE_RELATIVE )
 	{
+		/* If the path is relative
+		 * add the size of the current working directory
+		 * a directory separator, if necessary
+		 */
+		safe_full_path_size = current_directory_length;
+
+		if( current_directory_length >= 1 )
+		{
+			if( current_directory[ current_directory_index + current_directory_length - 1 ] == (wchar_t) LIBCPATH_SEPARATOR )
+			{
+				current_directory_length--;
+			}
+			else
+			{
+				safe_full_path_size++;
+			}
+		}
 		if( libcsplit_wide_string_split(
 		     &( current_directory[ current_directory_index ] ),
 		     current_directory_length + 1,
@@ -5943,19 +5977,8 @@ int libcpath_path_get_full_path_wide(
 			goto on_error;
 		}
 		current_directory_segment_index = current_directory_number_of_segments - 1;
-
-		/* If the path is relative
-		 * add the size of the current working directory
-		 * a directory separator, if necessary
-		 */
-		safe_full_path_size = current_directory_length;
-
-		if( ( current_directory_length >= 1 )
-		 && ( current_directory[ current_directory_length - 1 ] != (wchar_t) LIBCPATH_SEPARATOR ) )
-		{
-			safe_full_path_size++;
-		}
 	}
+#if defined( __MINGW32__ )
 	if( path_index > path_length )
 	{
 		libcerror_error_set(
@@ -5967,6 +5990,8 @@ int libcpath_path_get_full_path_wide(
 
 		goto on_error;
 	}
+#endif /* defined( __MINGW32__ ) */
+
 	if( libcsplit_wide_string_split(
 	     &( path[ path_index ] ),
 	     ( path_length - path_index ) + 1,
@@ -6149,7 +6174,7 @@ int libcpath_path_get_full_path_wide(
 						 error,
 						 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 						 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
-						 "%s: missing last used path string string segment: %d.",
+						 "%s: missing last used path string segment: %d.",
 						 function,
 						 last_used_path_segment_index );
 
@@ -6454,8 +6479,14 @@ int libcpath_path_get_full_path_wide(
 			}
 		}
 	}
-	safe_full_path[ full_path_index - 1 ] = 0;
-
+	if( full_path_index > full_path_prefix_length )
+	{
+		safe_full_path[ full_path_index - 1 ] = 0;
+	}
+	else
+	{
+		safe_full_path[ full_path_index ] = 0;
+	}
 	if( path_split_string != NULL )
 	{
 		if( libcsplit_wide_split_string_free(
@@ -6681,12 +6712,12 @@ int libcpath_path_get_sanitized_character_wide(
 		sanitized_path[ safe_sanitized_path_index++ ] = (wchar_t) LIBCPATH_ESCAPE_CHARACTER;
 		sanitized_path[ safe_sanitized_path_index++ ] = (wchar_t) LIBCPATH_ESCAPE_CHARACTER;
 	}
-	else if( sanitized_character_size == 4 )
+	else
 	{
 		lower_nibble = character & 0x0f;
 		upper_nibble = ( character >> 4 ) & 0x0f;
 
-		if( lower_nibble > 10 )
+		if( lower_nibble >= 10 )
 		{
 			lower_nibble += (wchar_t) 'a' - 10;
 		}
@@ -6694,7 +6725,7 @@ int libcpath_path_get_sanitized_character_wide(
 		{
 			lower_nibble += '0';
 		}
-		if( upper_nibble > 10 )
+		if( upper_nibble >= 10 )
 		{
 			upper_nibble += (wchar_t) 'a' - 10;
 		}
@@ -6862,7 +6893,7 @@ int libcpath_path_get_sanitized_filename_wide(
 		     filename[ filename_index ],
 		     sanitized_character_size,
 		     safe_sanitized_filename,
-		     safe_sanitized_filename_size,
+		     safe_sanitized_filename_size - 1,
 		     &sanitized_filename_index,
 		     error ) != 1 )
 		{
@@ -6870,7 +6901,7 @@ int libcpath_path_get_sanitized_filename_wide(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to determine sanitize character size.",
+			 "%s: unable to retrieve sanitized character.",
 			 function );
 
 			goto on_error;
@@ -7062,7 +7093,7 @@ int libcpath_path_get_sanitized_path_wide(
 		     path[ path_index ],
 		     sanitized_character_size,
 		     safe_sanitized_path,
-		     safe_sanitized_path_size,
+		     safe_sanitized_path_size - 1,
 		     &sanitized_path_index,
 		     error ) != 1 )
 		{
@@ -7070,22 +7101,11 @@ int libcpath_path_get_sanitized_path_wide(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to determine sanitize character size.",
+			 "%s: unable to retrieve sanitized character.",
 			 function );
 
 			goto on_error;
 		}
-	}
-	if( sanitized_path_index >= safe_sanitized_path_size )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid sanitized path index value out of bounds.",
-		 function );
-
-		goto on_error;
 	}
 	safe_sanitized_path[ sanitized_path_index ] = 0;
 
@@ -7196,7 +7216,8 @@ int libcpath_path_join_wide(
 
 		return( -1 );
 	}
-/* TODO strip other patterns like /./ */
+	/* TODO strip other patterns like /./
+	 */
 	while( directory_name_length > 0 )
 	{
 		if( directory_name[ directory_name_length - 1 ] != (wchar_t) LIBCPATH_SEPARATOR )
@@ -7306,14 +7327,14 @@ BOOL libcpath_CreateDirectoryW(
 		return( 0 );
 	}
 	function = GetProcAddress(
-		    library_handle,
-		    (LPCSTR) "CreateDirectoryW" );
+	            library_handle,
+	            (LPCSTR) "CreateDirectoryW" );
 
 	if( function != NULL )
 	{
 		result = function(
-			  path,
-			  security_attributes );
+		          path,
+		          security_attributes );
 	}
 	/* This call should be after using the function
 	 * in most cases kernel32.dll will still be available after free
@@ -7356,7 +7377,7 @@ int libcpath_path_make_directory_wide(
 
 		return( -1 );
 	}
-#if WINVER <= 0x0500
+#if ( WINVER <= 0x0500 )
 	if( libcpath_CreateDirectoryW(
 	     directory_name,
 	     NULL ) == 0 )
@@ -7392,7 +7413,7 @@ int libcpath_path_make_directory_wide(
      libcerror_error_t **error )
 {
 	static char *function             = "libcpath_path_make_directory_wide";
-	char *narrow_directory_name       = 0;
+	char *narrow_directory_name       = NULL;
 	size_t directory_name_length      = 0;
 	size_t narrow_directory_name_size = 0;
 
@@ -7425,8 +7446,7 @@ int libcpath_path_make_directory_wide(
 
 		goto on_error;
 	}
-	if( ( narrow_directory_name_size > (size_t) SSIZE_MAX )
-	 || ( ( sizeof( char ) * narrow_directory_name_size )  > (size_t) SSIZE_MAX ) )
+	if( narrow_directory_name_size > (size_t) SSIZE_MAX )
 	{
 		libcerror_error_set(
 		 error,
@@ -7502,7 +7522,7 @@ on_error:
 
 #else
 #error Missing make directory function
-#endif
+#endif /* defined( WINAPI ) */
 
 #endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 

@@ -37,12 +37,43 @@
 int cpath_test_error_free(
      void )
 {
+	libcpath_error_t *error = NULL;
+	int result              = 0;
+
 	/* Test invocation of function only
 	 */
 	libcpath_error_free(
 	 NULL );
 
+	result = libcpath_path_change_directory(
+	          NULL,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcpath_error_free(
+	 &error );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcpath_error_free(
+		 &error );
+	}
+	return( 0 );
 }
 
 /* Tests the libcpath_error_fprint function
@@ -51,13 +82,73 @@ int cpath_test_error_free(
 int cpath_test_error_fprint(
      void )
 {
+#if defined( HAVE_TMPFILE )
+	libcpath_error_t *error = NULL;
+	FILE *stream            = NULL;
+	int print_count         = 0;
+	int result              = 0;
+#endif
+
 	/* Test invocation of function only
 	 */
 	libcpath_error_fprint(
 	 NULL,
 	 NULL );
 
+#if defined( HAVE_TMPFILE )
+	result = libcpath_path_change_directory(
+	          NULL,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	stream = tmpfile();
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	print_count = libcpath_error_fprint(
+	               error,
+	               stream );
+
+	CPATH_TEST_ASSERT_GREATER_THAN_INT(
+	 "print_count",
+	 print_count,
+	 0 );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	libcpath_error_free(
+	 &error );
+#endif /* defined( HAVE_TMPFILE ) */
+
 	return( 1 );
+
+#if defined( HAVE_TMPFILE )
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	if( error != NULL )
+	{
+		libcpath_error_free(
+		 &error );
+	}
+	return( 0 );
+#endif /* defined( HAVE_TMPFILE ) */
 }
 
 /* Tests the libcpath_error_sprint function
@@ -66,6 +157,12 @@ int cpath_test_error_fprint(
 int cpath_test_error_sprint(
      void )
 {
+	char string[ 256 ];
+
+	libcpath_error_t *error = NULL;
+	int print_count         = 0;
+	int result              = 0;
+
 	/* Test invocation of function only
 	 */
 	libcpath_error_sprint(
@@ -73,7 +170,41 @@ int cpath_test_error_sprint(
 	 NULL,
 	 0 );
 
+	result = libcpath_path_change_directory(
+	          NULL,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	print_count = libcpath_error_sprint(
+	               error,
+	               string,
+	               256 );
+
+	CPATH_TEST_ASSERT_GREATER_THAN_INT(
+	 "print_count",
+	 print_count,
+	 0 );
+
+	libcpath_error_free(
+	 &error );
+
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcpath_error_free(
+		 &error );
+	}
+	return( 0 );
 }
 
 /* Tests the libcpath_error_backtrace_fprint function
@@ -82,13 +213,73 @@ int cpath_test_error_sprint(
 int cpath_test_error_backtrace_fprint(
      void )
 {
+#if defined( HAVE_TMPFILE )
+	libcpath_error_t *error = NULL;
+	FILE *stream            = NULL;
+	int print_count         = 0;
+	int result              = 0;
+#endif
+
 	/* Test invocation of function only
 	 */
 	libcpath_error_backtrace_fprint(
 	 NULL,
 	 NULL );
 
+#if defined( HAVE_TMPFILE )
+	result = libcpath_path_change_directory(
+	          NULL,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	stream = tmpfile();
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	print_count = libcpath_error_backtrace_fprint(
+	               error,
+	               stream );
+
+	CPATH_TEST_ASSERT_GREATER_THAN_INT(
+	 "print_count",
+	 print_count,
+	 0 );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	libcpath_error_free(
+	 &error );
+#endif /* defined( HAVE_TMPFILE ) */
+
 	return( 1 );
+
+#if defined( HAVE_TMPFILE )
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	if( error != NULL )
+	{
+		libcpath_error_free(
+		 &error );
+	}
+	return( 0 );
+#endif /* defined( HAVE_TMPFILE ) */
 }
 
 /* Tests the libcpath_error_backtrace_sprint function
@@ -97,6 +288,12 @@ int cpath_test_error_backtrace_fprint(
 int cpath_test_error_backtrace_sprint(
      void )
 {
+	char string[ 256 ];
+
+	libcpath_error_t *error = NULL;
+	int print_count         = 0;
+	int result              = 0;
+
 	/* Test invocation of function only
 	 */
 	libcpath_error_backtrace_sprint(
@@ -104,7 +301,41 @@ int cpath_test_error_backtrace_sprint(
 	 NULL,
 	 0 );
 
+	result = libcpath_path_change_directory(
+	          NULL,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CPATH_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	print_count = libcpath_error_backtrace_sprint(
+	               error,
+	               string,
+	               256 );
+
+	CPATH_TEST_ASSERT_GREATER_THAN_INT(
+	 "print_count",
+	 print_count,
+	 0 );
+
+	libcpath_error_free(
+	 &error );
+
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcpath_error_free(
+		 &error );
+	}
+	return( 0 );
 }
 
 /* The main program
