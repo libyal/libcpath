@@ -47,3 +47,4 @@
 #endif /* defined( HAVE_LOCAL_LIBCLOCALE ) */
 
 #endif /* !defined( _CPATH_TEST_LIBCLOCALE_H ) */
+

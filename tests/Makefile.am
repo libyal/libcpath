@@ -31,6 +31,7 @@ cpath_test_error_LDADD = \
 cpath_test_path_SOURCES = \
 	cpath_test_libcerror.h \
 	cpath_test_libcpath.h \
+	cpath_test_libcsplit.h \
 	cpath_test_macros.h \
 	cpath_test_memory.c cpath_test_memory.h \
 	cpath_test_path.c \
@@ -38,7 +39,25 @@ cpath_test_path_SOURCES = \
 
 cpath_test_path_LDADD = \
 	../libcpath/libcpath.la \
+	@LIBCSPLIT_LIBADD@ \
 	@LIBCERROR_LIBADD@
+
+if HAVE_GNU_LD_WRAP
+cpath_test_path_LDFLAGS = \
+	-Wl,--wrap=libcpath_system_string_copy_from_wide_string \
+	-Wl,--wrap=libcpath_system_string_copy_to_wide_string \
+	-Wl,--wrap=libcpath_system_string_size_from_wide_string \
+	-Wl,--wrap=libcsplit_narrow_split_string_free \
+	-Wl,--wrap=libcsplit_narrow_split_string_get_number_of_segments \
+	-Wl,--wrap=libcsplit_narrow_split_string_get_segment_by_index \
+	-Wl,--wrap=libcsplit_narrow_split_string_set_segment_by_index \
+	-Wl,--wrap=libcsplit_narrow_string_split \
+	-Wl,--wrap=libcsplit_wide_split_string_free \
+	-Wl,--wrap=libcsplit_wide_split_string_get_number_of_segments \
+	-Wl,--wrap=libcsplit_wide_split_string_get_segment_by_index \
+	-Wl,--wrap=libcsplit_wide_split_string_set_segment_by_index \
+	-Wl,--wrap=libcsplit_wide_string_split
+endif
 
 cpath_test_support_SOURCES = \
 	cpath_test_libcerror.h \

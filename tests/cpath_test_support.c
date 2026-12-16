@@ -119,10 +119,69 @@ int cpath_test_set_codepage(
      void )
 {
 	libcerror_error_t *error = NULL;
+	int codepage             = 0;
+	int original_codepage    = 0;
 	int result               = 0;
+
+	result = libcpath_get_codepage(
+	          &original_codepage,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcpath_set_codepage(
+	          LIBCPATH_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcpath_get_codepage(
+	          &codepage,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "codepage",
+	 codepage,
+	 LIBCPATH_CODEPAGE_WINDOWS_1252 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	result = libcpath_set_codepage(
 	          0,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcpath_set_codepage(
+	          original_codepage,
 	          &error );
 
 	CPATH_TEST_ASSERT_EQUAL_INT(

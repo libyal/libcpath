@@ -5,10 +5,10 @@ MSVSCPP_FILES = \
 	cpath_test_system_string/cpath_test_system_string.vcproj \
 	libcerror/libcerror.vcproj \
 	libclocale/libclocale.vcproj \
+	libcpath.sln \
 	libcpath/libcpath.vcproj \
 	libcsplit/libcsplit.vcproj \
-	libuna/libuna.vcproj \
-	libcpath.sln
+	libuna/libuna.vcproj
 
 EXTRA_DIST = \
 	$(MSVSCPP_FILES)
