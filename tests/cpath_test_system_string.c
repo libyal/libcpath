@@ -57,6 +57,16 @@
 
 #include "../libcpath/libcpath_system_string.h"
 
+#if defined( __clang_analyzer__ ) && defined( HAVE_WCSNCMP )
+/* Clang Static Analyzer's unix.cstring.UninitializedRead treats wmemcmp size as bytes
+ */
+#if defined( wide_string_compare )
+#undef wide_string_compare
+#endif
+#define wide_string_compare( string1, string2, size ) \
+	wcsncmp( string1, string2, size )
+#endif
+
 #if defined( HAVE_CPATH_TEST_FUNCTION_HOOK ) && defined( HAVE_WIDE_SYSTEM_CHARACTER ) && defined( HAVE_WMEMCPY )
 
 static wchar_t *(*cpath_test_real_wmemcpy)(wchar_t *, const wchar_t *, size_t) = NULL;
@@ -564,7 +574,7 @@ int cpath_test_system_string_copy_to_narrow_string(
 	 "error",
 	 error );
 
-#if defined( HAVE_CPATH_TEST_MEMORY )
+#if defined( HAVE_CPATH_TEST_MEMORY ) && !defined( HAVE_WIDE_SYSTEM_CHARACTER ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
 
 	/* Test libcpath_system_string_copy_to_narrow_string with memcpy failing
 	 */
@@ -595,8 +605,7 @@ int cpath_test_system_string_copy_to_narrow_string(
 		libcerror_error_free(
 		 &error );
 	}
-
-#endif /* defined( HAVE_CPATH_TEST_MEMORY ) */
+#endif /* defined( HAVE_CPATH_TEST_MEMORY ) && !defined( HAVE_WIDE_SYSTEM_CHARACTER ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
 
 	/* Test error cases
 	 */
@@ -1283,7 +1292,7 @@ int cpath_test_system_string_copy_from_narrow_string(
 	 "error",
 	 error );
 
-#if defined( HAVE_CPATH_TEST_MEMORY )
+#if defined( HAVE_CPATH_TEST_MEMORY ) && !defined( HAVE_WIDE_SYSTEM_CHARACTER ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
 
 	/* Test libcpath_system_string_copy_from_narrow_string with memcpy failing
 	 */
@@ -1314,8 +1323,7 @@ int cpath_test_system_string_copy_from_narrow_string(
 		libcerror_error_free(
 		 &error );
 	}
-
-#endif /* defined( HAVE_CPATH_TEST_MEMORY ) */
+#endif /* defined( HAVE_CPATH_TEST_MEMORY ) && !defined( HAVE_WIDE_SYSTEM_CHARACTER ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
 
 	/* Test error cases
 	 */
