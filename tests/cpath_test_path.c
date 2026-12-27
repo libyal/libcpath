@@ -69,6 +69,16 @@
 #include "../libcpath/libcpath_path.h"
 #include "../libcpath/libcpath_system_string.h"
 
+#if defined( __clang_analyzer__ ) && defined( HAVE_WCSNCMP )
+/* Clang Static Analyzer's unix.cstring.UninitializedRead treats wmemcmp size as bytes
+ */
+#if defined( wide_string_compare )
+#undef wide_string_compare
+#endif
+#define wide_string_compare( string1, string2, size ) \
+	wcsncmp( string1, string2, size )
+#endif
+
 #if defined( HAVE_CPATH_TEST_FUNCTION_HOOK )
 
 static int (*cpath_test_real_chdir)(const char *) = NULL;
@@ -1189,6 +1199,7 @@ int cpath_test_path_get_current_working_directory(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( OPTIMIZATION_DISABLED )
 	/* Test libcpath_path_get_current_working_directory with memset failing
 	 */
 	cpath_test_memset_attempts_before_fail = 0;
@@ -1228,6 +1239,7 @@ int cpath_test_path_get_current_working_directory(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
 #endif /* defined( HAVE_CPATH_TEST_MEMORY ) */
 
 #if defined( HAVE_CPATH_TEST_FUNCTION_HOOK )
@@ -3686,6 +3698,7 @@ int cpath_test_path_get_current_working_directory_by_volume(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( OPTIMIZATION_DISABLED )
 	/* Test libcpath_path_get_current_working_directory_by_volume with memset failing
 	 */
 	cpath_test_memset_attempts_before_fail = 0;
@@ -3727,6 +3740,7 @@ int cpath_test_path_get_current_working_directory_by_volume(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
 #endif /* defined( HAVE_CPATH_TEST_MEMORY ) */
 
 	return( 1 );
@@ -6720,6 +6734,7 @@ int cpath_test_path_get_full_path(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( OPTIMIZATION_DISABLED )
 	/* Test libcpath_path_get_full_path with clearing the full path failing
 	 */
 	cpath_test_memset_attempts_before_fail = 7;
@@ -6761,6 +6776,9 @@ int cpath_test_path_get_full_path(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
+#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
 	/* Test libcpath_path_get_full_path with the current working directory segment copy failing
 	 */
 	cpath_test_memcpy_attempts_before_fail = 2;
@@ -6888,6 +6906,8 @@ int cpath_test_path_get_full_path(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
+
 	/* Test libcpath_path_get_full_path with the second malloc failing
 	 */
 	cpath_test_malloc_attempts_before_fail = 1;
@@ -7011,6 +7031,7 @@ int cpath_test_path_get_full_path(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( OPTIMIZATION_DISABLED )
 	/* Test libcpath_path_get_full_path with memset failing
 	 */
 	cpath_test_memset_attempts_before_fail = 0;
@@ -7052,6 +7073,8 @@ int cpath_test_path_get_full_path(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
 #if defined( WINAPI )
 	/* Test libcpath_path_get_full_path with volume path and malloc failing
 	 */
@@ -7135,6 +7158,7 @@ int cpath_test_path_get_full_path(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( OPTIMIZATION_DISABLED )
 	/* Test libcpath_path_get_full_path with UNC path and memset failing
 	 */
 	cpath_test_memset_attempts_before_fail = 0;
@@ -7176,6 +7200,9 @@ int cpath_test_path_get_full_path(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
+#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
 	/* Test libcpath_path_get_full_path with UNC path and prefix memcpy failing
 	 */
 	cpath_test_memcpy_attempts_before_fail = 1;
@@ -7299,6 +7326,7 @@ int cpath_test_path_get_full_path(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
 #endif /* defined( WINAPI ) */
 #endif /* defined( HAVE_CPATH_TEST_MEMORY ) */
 
@@ -9876,6 +9904,7 @@ int cpath_test_path_join(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
 	/* Test libcpath_path_join with memcpy failing
 	 */
 	cpath_test_memcpy_attempts_before_fail = 0;
@@ -9972,6 +10001,7 @@ int cpath_test_path_join(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
 #endif /* defined( HAVE_CPATH_TEST_MEMORY ) */
 
 	return( 1 );
@@ -10803,6 +10833,7 @@ int cpath_test_path_get_current_working_directory_wide(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( OPTIMIZATION_DISABLED )
 	/* Test libcpath_path_get_current_working_directory_wide with memset failing
 	 */
 	cpath_test_memset_attempts_before_fail = 0;
@@ -10842,6 +10873,8 @@ int cpath_test_path_get_current_working_directory_wide(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
 	/* Test libcpath_path_get_current_working_directory_wide with the second malloc failing
 	 */
 	cpath_test_malloc_attempts_before_fail = 1;
@@ -13412,6 +13445,7 @@ int cpath_test_path_get_current_working_directory_by_volume_wide(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( OPTIMIZATION_DISABLED )
 	/* Test libcpath_path_get_current_working_directory_by_volume_wide with memset failing
 	 */
 	cpath_test_memset_attempts_before_fail = 0;
@@ -13453,6 +13487,7 @@ int cpath_test_path_get_current_working_directory_by_volume_wide(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
 #endif /* defined( HAVE_CPATH_TEST_MEMORY ) */
 
 	return( 1 );
@@ -16498,6 +16533,7 @@ int cpath_test_path_get_full_path_wide(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( OPTIMIZATION_DISABLED )
 	/* Test libcpath_path_get_full_path_wide with clearing the full path failing
 	 */
 	cpath_test_memset_attempts_before_fail = 7;
@@ -16539,6 +16575,8 @@ int cpath_test_path_get_full_path_wide(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
 	/* Test libcpath_path_get_full_path_wide with the second malloc failing
 	 */
 	cpath_test_malloc_attempts_before_fail = 1;
@@ -16662,6 +16700,7 @@ int cpath_test_path_get_full_path_wide(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( OPTIMIZATION_DISABLED )
 	/* Test libcpath_path_get_full_path_wide with memset failing
 	 */
 	cpath_test_memset_attempts_before_fail = 0;
@@ -16703,6 +16742,8 @@ int cpath_test_path_get_full_path_wide(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
 #if defined( WINAPI )
 	/* Test libcpath_path_get_full_path_wide with volume path and malloc failing
 	 */
@@ -16786,6 +16827,7 @@ int cpath_test_path_get_full_path_wide(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( OPTIMIZATION_DISABLED )
 	/* Test libcpath_path_get_full_path_wide with UNC path and memset failing
 	 */
 	cpath_test_memset_attempts_before_fail = 0;
@@ -16827,6 +16869,8 @@ int cpath_test_path_get_full_path_wide(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
 #if defined( HAVE_CPATH_TEST_FUNCTION_HOOK ) && defined( HAVE_WMEMCPY )
 	/* Test libcpath_path_get_full_path_wide with UNC path and prefix wmemcpy failing
 	 */

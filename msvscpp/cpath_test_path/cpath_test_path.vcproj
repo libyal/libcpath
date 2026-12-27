@@ -198,6 +198,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\tests\cpath_test_libcsplit.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\tests\cpath_test_macros.h"
 				>
 			</File>
