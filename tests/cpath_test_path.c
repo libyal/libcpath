@@ -1,7 +1,7 @@
 /*
  * Cross-platform C path functions library path testing program
  *
- * Copyright (C) 2008-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -3033,10 +3033,14 @@ int cpath_test_path_get_volume_name(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = narrow_string_compare(
 	          volume_name,
 	          "UNX",
 	          3 );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -12780,10 +12784,14 @@ int cpath_test_path_get_volume_name_wide(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = wide_string_compare(
 	          volume_name,
 	          L"UNX",
 	          3 );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",

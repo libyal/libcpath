@@ -1,7 +1,7 @@
 /*
  * System string functions test program
  *
- * Copyright (C) 2008-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -747,10 +747,14 @@ int cpath_test_system_string_copy_to_narrow_string(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = narrow_string_compare(
 	          narrow_string,
 	          "caf\xc3\xa9",
 	          6 );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -805,10 +809,14 @@ int cpath_test_system_string_copy_to_narrow_string(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = narrow_string_compare(
 	          narrow_string,
 	          "caf\xe9",
 	          5 );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -937,11 +945,15 @@ int cpath_test_system_string_size_from_narrow_string(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = libcpath_system_string_size_from_narrow_string(
 	          "caf\xc3\xa9",
 	          6,
 	          &system_string_size,
 	          &error );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -988,11 +1000,15 @@ int cpath_test_system_string_size_from_narrow_string(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = libcpath_system_string_size_from_narrow_string(
 	          "caf\xe9",
 	          5,
 	          &system_string_size,
 	          &error );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1449,12 +1465,16 @@ int cpath_test_system_string_copy_from_narrow_string(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = libcpath_system_string_copy_from_narrow_string(
 	          system_string,
 	          32,
 	          "caf\xc3\xa9",
 	          6,
 	          &error );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1507,12 +1527,16 @@ int cpath_test_system_string_copy_from_narrow_string(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = libcpath_system_string_copy_from_narrow_string(
 	          system_string,
 	          32,
 	          "caf\xe9",
 	          5,
 	          &error );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1753,11 +1777,15 @@ int cpath_test_system_string_size_to_wide_string(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = libcpath_system_string_size_to_wide_string(
 	          "caf\xc3\xa9",
 	          6,
 	          &wide_string_size,
 	          &error );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1804,11 +1832,15 @@ int cpath_test_system_string_size_to_wide_string(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = libcpath_system_string_size_to_wide_string(
 	          "caf\xe9",
 	          5,
 	          &wide_string_size,
 	          &error );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -2097,12 +2129,16 @@ int cpath_test_system_string_copy_to_wide_string(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = libcpath_system_string_copy_to_wide_string(
 	          "caf\xc3\xa9",
 	          6,
 	          wide_string,
 	          32,
 	          &error );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -2155,12 +2191,16 @@ int cpath_test_system_string_copy_to_wide_string(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = libcpath_system_string_copy_to_wide_string(
 	          "caf\xe9",
 	          5,
 	          wide_string,
 	          32,
 	          &error );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -2811,10 +2851,14 @@ int cpath_test_system_string_copy_from_wide_string(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = system_string_compare(
 	          system_string,
 	          "caf\xc3\xa9",
 	          6 );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -2869,10 +2913,14 @@ int cpath_test_system_string_copy_from_wide_string(
 	 "error",
 	 error );
 
+	/* typos:disable */
+
 	result = system_string_compare(
 	          system_string,
 	          "caf\xe9",
 	          5 );
+
+	/* typos:enable */
 
 	CPATH_TEST_ASSERT_EQUAL_INT(
 	 "result",
